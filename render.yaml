@@ -1,39 +1,4 @@
-M
-My Workspace
-New Blueprint
-
-Search
-Ctrl+
-K
-
-New
-
-Upgrade
-
-
-a
-You are deploying from a Blueprint for Alnajeeb7/The-Problem
-Blueprint Name
-A unique name for your Blueprint.
-problem
-Branch
-The repository branch with the render.yaml file.
-main
-
-Blueprint PathOptional
-The path to the Blueprint file in your repo (e.g., infra/render.yaml). Defaults to render.yaml at the root of your repository.
-render.yaml
-Review Blueprint configurations from Alnajeeb7/The-Problem.
-All future updates to your Blueprint file will be synced automatically, which may change your costs.
-A Blueprint file was found, but there was an issue.
-
-services[0].envVars[1].fromService.property
-invalid service property: url. Valid properties are connectionString, host, hostport, port.
-services[1].envVars[0].fromService.property
-invalid service property: url. Valid properties are connectionString, host, hostport, port.
-
 services:
-  # ─── NestJS Backend ─────────────────────────────────────────────────────────
   - type: web
     name: tpi-backend
     runtime: node
@@ -47,15 +12,12 @@ services:
           name: tpi-db
           property: connectionString
       - key: FRONTEND_URL
-        fromService:
-          name: tpi-frontend
-          type: web
-          property: url
+        value: https://tpi-frontend.onrender.com
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 3001
-  # ─── Next.js Frontend ────────────────────────────────────────────────────────
+
   - type: web
     name: tpi-frontend
     runtime: node
@@ -64,23 +26,14 @@ services:
     startCommand: npm run start
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        fromService:
-          name: tpi-backend
-          type: web
-          property: url
-        transform: "append:/api/v1"
+        value: https://tpi-backend.onrender.com/api/v1
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 3000
-# ─── PostgreSQL Database ──────────────────────────────────────────────────────
+
 databases:
   - name: tpi-db
     databaseName: tpi
     user: tpi_user
     plan: free
-Retry
-0 services selected:
-
-Move
-
