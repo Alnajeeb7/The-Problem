@@ -4,7 +4,8 @@ services:
     runtime: node
     plan: free
     rootDir: tpi-backend
-    buildCommand: npm install --include=dev && npm run prisma:generate && npm run build && npm run prisma:migrate
+    buildCommand: npm install --include=dev && npm run prisma:generate && npm run build
+    preDeployCommand: npm run prisma:migrate
     startCommand: npm run start:prod
     healthCheckPath: /api/v1/health
     envVars:
