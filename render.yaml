@@ -5,8 +5,7 @@ services:
     plan: free
     rootDir: tpi-backend
     buildCommand: npm install --include=dev && npm run prisma:generate && npm run build
-    preDeployCommand: npm run prisma:migrate
-    startCommand: npm run start:prod
+    startCommand: npm run prisma:migrate && npm run start:prod
     healthCheckPath: /api/v1/health
     envVars:
       - key: DATABASE_URL
