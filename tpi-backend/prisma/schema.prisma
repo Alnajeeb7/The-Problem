@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum ProblemStatus {
+  PENDING
+  PROCESSING
+  UNDER_REVIEW
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+enum Priority {
+  CRITICAL
+  HIGH
+  ELEVATED
+  MODERATE
+  LOW
+}
+
+enum Category {
+  HEALTHCARE
+  EDUCATION
+  CLIMATE_ENVIRONMENT
+  AGRICULTURE_FOOD
+  TECHNOLOGY_DIGITAL_RIGHTS
+  TRANSPORTATION
+  INFRASTRUCTURE
+  FINANCE_ECONOMICS
+  GOVERNANCE
+  HUMAN_RIGHTS
+  SECURITY
+  OTHER
+}
+
+enum Scope {
+  LOCAL
+  NATIONAL
+  REGIONAL
+  GLOBAL
+}
+
+// ─── Models ──────────────────────────────────────────────────────────────────
+
+model Problem {
+  id              String        @id @default(uuid())
+  refId           String        @unique // TPI-2026-XXXXX
+  title           String
+  description     String        @db.Text
+  category        Category
+  scope           Scope         @default(GLOBAL)
+
+  // Geography
+  country         String?
+  state           String?
+  city            String?
+
+  // Scale
+  affectedCount   String?       // "500 million" — kept as text for flexibility
+  severity        Int           @default(5) // 1-10 submitter estimate
+
+  // Evidence
+  references      String[]      // URLs
+  existingSolutions String?     @db.Text
+  expectedOutcome String?       @db.Text
+
+  // Stakeholders (JSON array of strings)
+  stakeholders    String[]
+
+  // Submitter (anonymised)
+  submitterEmail  String?
+  submitterOrg    String?
+  consentGiven    Boolean       @default(false)
+
+  // Workflow
+  status          ProblemStatus @default(PENDING)
+
+  // Evaluation result (populated after review)
+  evaluation      Evaluation?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model Evaluation {
+  id              String    @id @default(uuid())
+  problemId       String    @unique
+  problem         Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  // Scores — each 0-100
+  socialImpact       Int    @default(0)
+  economicImpact     Int    @default(0)
+  environmentalImpact Int   @default(0)
+  technicalComplexity Int   @default(0)
+  urgency            Int    @default(0)
+  scalability        Int    @default(0)
+  ethicsRights       Int    @default(0)
+  feasibility        Int    @default(0)
+  innovationPotential Int   @default(0)
+  politicalComplexity Int   @default(0)
+  longTermSustainability Int @default(0)
+  globalRelevance    Int    @default(0)
+
+  // Computed
+  priorityScore   Int       @default(0) // weighted aggregate 0-100
+  priority        Priority  @default(MODERATE)
+
+  // Narrative sections
+  executiveSummary    String? @db.Text
+  rootCauseAnalysis   String? @db.Text
+  stakeholderAnalysis String? @db.Text
+  riskAssessment      String? @db.Text
+  recommendedActions  String? @db.Text
+  estimatedBudget     String?
+  estimatedTimeline   String?
+  overallGrade        String? // A+, A, B+, B, C
+
+  // Meta
+  reviewedBy      String?   // expert name
+  publishedAt     DateTime?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Expert {
+  id          String    @id @default(uuid())
+  name        String
+  initials    String
+  role        String
+  institution String
+  bio         String?   @db.Text
+  email       String?   @unique
+  active      Boolean   @default(true)
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+}
+
+model Stat {
+  id        String   @id @default(uuid())
+  key       String   @unique // "problems_submitted", "countries", etc.
+  label     String
+  value     String
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Partner {
+  id      String  @id @default(uuid())
+  name    String
+  type    String  // "academic", "ngo", "government", "corporate"
+  active  Boolean @default(true)
+  order   Int     @default(0)
+}
