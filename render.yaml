@@ -3,6 +3,7 @@ services:
     name: tpi-backend
     runtime: node
     plan: free
+    region: ohio
     rootDir: tpi-backend
     buildCommand: npm install --include=dev && npm run prisma:generate && npm run build
     startCommand: npm run prisma:migrate && npm run start:prod
