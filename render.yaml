@@ -2,6 +2,7 @@ services:
   - type: web
     name: tpi-backend
     runtime: node
+    plan: free
     rootDir: tpi-backend
     buildCommand: npm install && npm run prisma:generate && npm run build && npm run prisma:migrate
     startCommand: npm run start:prod
@@ -21,6 +22,7 @@ services:
   - type: web
     name: tpi-frontend
     runtime: node
+    plan: free
     rootDir: problem-institute
     buildCommand: npm install && npm run build
     startCommand: npm run start
